@@ -1,14 +1,13 @@
 "use server";
 
-import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { validatePasswords } from "@/lib/auth/validate";
 import { ROLE_HOME, type FormState, type UserRole } from "@/lib/auth/constants";
 
-// Consumes a one-time invite: the user sets their own password.
-// The handle_new_user trigger re-checks token + email + expiry and creates the profile.
-export async function activateAccount(_prev: FormState, formData: FormData): Promise<FormState> {
+export type ActivateState = FormState & { redirectTo?: string };
+
+export async function activateAccount(_prev: ActivateState, formData: FormData): Promise<ActivateState> {
   const token = String(formData.get("token") ?? "");
   const fullName = String(formData.get("full_name") ?? "").trim();
   const password = String(formData.get("password") ?? "");
@@ -34,6 +33,8 @@ export async function activateAccount(_prev: FormState, formData: FormData): Pro
   }
 
   const { error: signInError } = await supabase.auth.signInWithPassword({ email: invite.email, password });
-  if (signInError) redirect("/login");
-  redirect(ROLE_HOME[invite.role as UserRole]);
+  if (signInError) return { redirectTo: "/login" };
+
+  const normalizedRole = String(invite.role ?? "").toLowerCase() as UserRole;
+  return { redirectTo: ROLE_HOME[normalizedRole] ?? "/login" };
 }

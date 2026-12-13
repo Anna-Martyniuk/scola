@@ -1,14 +1,20 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { FormError } from "@/components/auth/AuthShell";
-import type { FormState } from "@/lib/auth/constants";
-import { activateAccount } from "./actions";
+import { activateAccount, type ActivateState } from "./actions";
 
 export function ActivateForm({ token, email, fullName }: { token: string; email: string; fullName: string }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(activateAccount, {});
+  const [state, action, pending] = useActionState<ActivateState, FormData>(activateAccount, {});
+
+  useEffect(() => {
+    if (state.redirectTo) {
+      window.location.assign(state.redirectTo);
+    }
+  }, [state.redirectTo]);
+
   return (
     <form action={action} className="space-y-3">
       <input type="hidden" name="token" value={token} />
@@ -18,7 +24,9 @@ export function ActivateForm({ token, email, fullName }: { token: string; email:
       <Field label="Confirm password" name="confirm" type="password" autoComplete="new-password" minLength={10} required />
       <p className="text-xs text-slate-500">At least 10 characters, with a letter and a number.</p>
       <FormError message={state.error} />
-      <Button type="submit" className="w-full" disabled={pending}>{pending ? "Activating…" : "Activate account"}</Button>
+      <Button type="submit" className="w-full" disabled={pending || Boolean(state.redirectTo)}>
+        {pending || state.redirectTo ? "Activating…" : "Activate account"}
+      </Button>
     </form>
   );
 }
