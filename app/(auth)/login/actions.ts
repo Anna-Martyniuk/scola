@@ -11,9 +11,7 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error || !data.user) {
-  return { error: `${error?.message ?? "No user"} | URL: ${process.env.NEXT_PUBLIC_SUPABASE_URL?.slice(0, 25)}` };
-}
+ if (error || !data.user) return { error: "Incorrect email or password." };
   const { data: profile } = await supabase
     .from("profiles").select("role,status").eq("id", data.user.id).maybeSingle();
   if (!profile || profile.status === "archived") {
