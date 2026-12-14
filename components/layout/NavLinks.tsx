@@ -14,13 +14,14 @@ const ICONS: Record<NavIcon, LucideIcon> = {
   home: Home, chat: MessageSquare, cards: RotateCcw, chart: BarChart3, shield: ShieldCheck, layers: Layers,
 };
 
-export function NavLinks({ items, variant }: { items: NavItem[]; variant: "sidebar" | "bottom" }) {
+export function NavLinks({ items, variant, badges = {} }: { items: NavItem[]; variant: "sidebar" | "bottom"; badges?: Record<string, number> }) {
   const pathname = usePathname();
   return (
     <>
       {items.map((item) => {
         const Icon = ICONS[item.icon] ?? BookOpen;
         const active = pathname === item.href || pathname.startsWith(item.href + "/");
+        const n = badges[item.href] ?? 0;
         return (
           <Link
             key={item.href}
@@ -34,8 +35,12 @@ export function NavLinks({ items, variant }: { items: NavItem[]; variant: "sideb
                     active ? "text-scola-primary" : "text-slate-500")
             }
           >
-            <Icon size={variant === "sidebar" ? 18 : 20} />
+            <span className="relative">
+              <Icon size={variant === "sidebar" ? 18 : 20} />
+              {n > 0 && variant === "bottom" && <b className="absolute -right-2 -top-1.5 rounded-full bg-scola-primary px-1 text-[9px] text-white">{n}</b>}
+            </span>
             {item.label}
+            {n > 0 && variant === "sidebar" && <b className="ml-auto rounded-full bg-scola-primary px-1.5 text-[10px] font-semibold text-white">{n}</b>}
           </Link>
         );
       })}

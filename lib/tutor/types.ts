@@ -1,6 +1,6 @@
 import type { Currency } from "@/lib/format";
 
-export type ActionState = { error?: string; ok?: boolean };
+export type ActionState = { error?: string; ok?: boolean; message?: string };
 
 export type BillingType = "package" | "per_lesson" | "subscription";
 export type PayStatus = "paid" | "awaiting" | "overdue";

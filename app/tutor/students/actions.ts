@@ -18,6 +18,7 @@ async function start(formData: FormData) {
 function refresh(id: string) {
   revalidatePath("/tutor/students");
   revalidatePath(`/tutor/students/${id}`);
+  revalidatePath("/tutor/groups", "layout"); // group pages show member billing too
 }
 const touched = (rows: unknown[] | null) => Array.isArray(rows) && rows.length > 0;
 

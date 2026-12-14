@@ -14,11 +14,13 @@ import { LevelBar } from "@/components/students/LevelBar";
 import { RateForm } from "@/components/students/RateForm";
 import { MeetingLinkForm } from "@/components/students/MeetingLinkForm";
 import { BillingTab, HomeworkTab, MaterialsTab, NextTab } from "@/components/students/StudentTabs";
+import { ChatPanel } from "@/components/chat/ChatPanel";
+import { getThread } from "@/lib/chat";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Student" };
 
-const TABS = [["next", "Next lesson & history"], ["hw", "Homework & grades"], ["mat", "Assigned materials"], ["pay", "Billing & history"]] as const;
+const TABS = [["next", "Next lesson & history"], ["hw", "Homework & grades"], ["mat", "Assigned materials"], ["pay", "Billing & history"], ["chat", "Chat"]] as const;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default async function StudentPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> }) {
@@ -76,6 +78,7 @@ export default async function StudentPage({ params, searchParams }: { params: Pr
         {tab === "next" && <NextTabLoader tutorId={profile.id} studentId={id} tz={tz} />}
         {tab === "hw" && <HomeworkTab rows={await getStudentHomework(id)} tz={tz} />}
         {tab === "mat" && <MaterialsTab rows={await getStudentAssignments(profile.id, id)} tz={tz} />}
+        {tab === "chat" && <ChatTab tutorId={profile.id} studentId={id} name={name} />}
         {tab === "pay" && <BillingTab s={s} ledger={await getStudentLedger(profile.id, id)} tz={tz} />}
       </Card>
     </div>
@@ -85,4 +88,9 @@ export default async function StudentPage({ params, searchParams }: { params: Pr
 async function NextTabLoader({ tutorId, studentId, tz }: { tutorId: string; studentId: string; tz: string }) {
   const { next, history, attendance } = await getStudentLessons(tutorId, studentId);
   return <NextTab next={next} history={history} attendance={attendance} tz={tz} />;
+}
+
+async function ChatTab({ tutorId, studentId, name }: { tutorId: string; studentId: string; name: string }) {
+  const thread = await getThread(studentId);
+  return <ChatPanel studentId={studentId} tutorId={tutorId} selfId={tutorId} otherName={name} initial={thread} />;
 }
