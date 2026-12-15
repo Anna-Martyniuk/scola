@@ -9,7 +9,7 @@ import { Card } from "@/components/ui/card";
 import { Pill } from "@/components/ui/pill";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
-import { shuffle, type LiveMaterial, type StageState } from "@/lib/live/types";
+import { normalizeStage, shuffle, type LiveMaterial, type StageState } from "@/lib/live/types";
 import { Whiteboard } from "./Whiteboard";
 import { AudioPlayer, EmbedFrame, Flashcards, Matching, PdfFrame } from "./StageViews";
 import { MeetControl } from "./MeetControl";
@@ -39,6 +39,18 @@ export function TutorRoom({ lessonId, title, whenLabel, meetingUrl, template, ma
     ch.subscribe();
     chan.current = ch;
     return () => { supabase.removeChannel(ch); };
+  }, [supabase, lessonId]);
+
+  // A cached page can be older than the database, and this client is the only writer: always start from the saved state.
+  useEffect(() => {
+    let alive = true;
+    supabase.from("lesson_live_state").select("live_notes,active_stage_state,is_student_synced").eq("lesson_id", lessonId).maybeSingle()
+      .then(({ data }) => {
+        if (!alive || !data) return;
+        const s = normalizeStage(data.active_stage_state);
+        latest.current = s; setStage(s); setNotes(data.live_notes ?? ""); setSynced(!!data.is_student_synced);
+      });
+    return () => { alive = false; };
   }, [supabase, lessonId]);
 
   const pushStage = useCallback(async () => {

@@ -10,6 +10,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const { error } = await searchParams;
   return (
     <AuthShell title="Sign in to Scola" subtitle="Welcome back">
+      {error === "session" && <p className="mb-3 rounded-xl bg-sky-50 p-3 text-xs text-sky-700">Your session has ended. Please sign in again.</p>}
       {error === "no-access" && (
         <div className="mb-3 space-y-2 rounded-xl bg-amber-50 p-3 text-xs text-amber-800">
           <p>Your account is not active or has no access. Contact your school admin.</p>

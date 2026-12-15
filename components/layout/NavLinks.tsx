@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import {
   BarChart3, BookOpen, CalendarDays, ClipboardCheck, Home, Layers, Library, MessageSquare, RotateCcw, ShieldCheck, Users, Video,
@@ -16,16 +17,27 @@ const ICONS: Record<NavIcon, LucideIcon> = {
 
 export function NavLinks({ items, variant, badges = {} }: { items: NavItem[]; variant: "sidebar" | "bottom"; badges?: Record<string, number> }) {
   const pathname = usePathname();
+  // The clicked tab is highlighted at once; the page content follows as soon as the server responds.
+  const [pending, setPending] = useState<string | null>(null);
+  useEffect(() => { setPending(null); }, [pathname]);
+  useEffect(() => {
+    if (!pending) return;
+    const t = setTimeout(() => setPending(null), 8000); // safety net if the navigation never completes
+    return () => clearTimeout(t);
+  }, [pending]);
+
   return (
     <>
       {items.map((item) => {
         const Icon = ICONS[item.icon] ?? BookOpen;
-        const active = pathname === item.href || pathname.startsWith(item.href + "/");
+        const active = pending ? item.href === pending : pathname === item.href || pathname.startsWith(item.href + "/");
         const n = badges[item.href] ?? 0;
         return (
           <Link
             key={item.href}
             href={item.href}
+            prefetch={true}
+            onClick={(e) => { if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) setPending(item.href); }}
             aria-current={active ? "page" : undefined}
             className={
               variant === "sidebar"

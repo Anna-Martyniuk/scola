@@ -30,7 +30,8 @@ export const getSessionProfile = cache(async () => {
 /** Use at the top of every role layout/page. Redirects instead of rendering for the wrong role. */
 export async function requireRole(allowed: UserRole | UserRole[]) {
   const { user, profile } = await getSessionProfile();
-  if (!user) redirect("/login");
+  // "?error=session" keeps the middleware from bouncing a stale cookie back here (no redirect loop)
+  if (!user) redirect("/login?error=session");
   if (!profile) redirect("/login?error=no-access");
   const list = Array.isArray(allowed) ? allowed : [allowed];
   if (!list.includes(profile.role)) redirect(ROLE_HOME[profile.role]);

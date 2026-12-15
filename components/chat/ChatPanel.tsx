@@ -18,13 +18,21 @@ export function ChatPanel({ studentId, tutorId, selfId, otherName, initial }: {
   const [err, setErr] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const box = useRef<HTMLDivElement>(null);
-  const add = useCallback((m: ChatMsg) => setMsgs((p) => (p.some((x) => x.id === m.id) ? p : [...p, m])), []);
+  const add = useCallback((m: ChatMsg) => setMsgs((p) => (p.some((x) => x.id === m.id) ? p : [...p, m].sort((a, b) => a.created_at.localeCompare(b.created_at)))), []);
 
   useEffect(() => {
     const ch = supabase.channel(`chat:${studentId}`)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "chat_messages", filter: `student_id=eq.${studentId}` }, (p) => add(p.new as ChatMsg))
       .subscribe();
     return () => { supabase.removeChannel(ch); };
+  }, [supabase, studentId, add]);
+  // The page may come from the prefetch cache: merge the latest messages so none are missing.
+  useEffect(() => {
+    let alive = true;
+    supabase.from("chat_messages").select("id,sender_id,body,created_at").eq("student_id", studentId)
+      .order("created_at", { ascending: false }).limit(100)
+      .then(({ data }) => { if (alive && data) (data as ChatMsg[]).forEach(add); });
+    return () => { alive = false; };
   }, [supabase, studentId, add]);
   useEffect(() => { box.current?.scrollTo({ top: box.current.scrollHeight }); }, [msgs]);
 

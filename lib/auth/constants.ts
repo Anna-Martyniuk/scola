@@ -14,6 +14,7 @@ export const ROLE_PREFIX: Record<string, UserRole> = {
   "/student": "student",
 };
 
-export const PUBLIC_PREFIXES = ["/login", "/setup", "/activate", "/parent"];
+// /api/telegram and /api/cron authenticate themselves with secrets (no user session)
+export const PUBLIC_PREFIXES = ["/login", "/setup", "/activate", "/parent", "/api/telegram", "/api/cron"];
 
 export type FormState = { error?: string };
