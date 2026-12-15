@@ -69,7 +69,10 @@ export async function reassignStudent(studentId: string, tutorId: string): Promi
   if (!UUID.test(studentId) || !UUID.test(tutorId)) return { error: "Invalid request." };
   const { data: t } = await supabase.from("profiles").select("id").eq("id", tutorId).eq("role", "tutor").neq("status", "archived").maybeSingle();
   if (!t) return { error: "That tutor is not available." };
-  const { data, error } = await supabase.from("tutor_students").update({ tutor_id: tutorId }).eq("student_id", studentId).select("student_id");
+  const { data, error } = await createAdminClient()
+    .from("tutor_students")
+    .upsert({ student_id: studentId, tutor_id: tutorId }, { onConflict: "student_id" })
+    .select("student_id");
   if (error || !data?.length) return { error: "Could not reassign the student." };
   refresh();
   revalidatePath("/tutor", "layout");
